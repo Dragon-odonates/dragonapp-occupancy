@@ -50,7 +50,7 @@ data/
 Set the directory of the root folder containing data for all species, for instance:
 
 ```r
-dir_sp <- here::here("data")
+dir_sp <- here::here("data", "psi_data")
 ```
 
 #### 3. Provide the grid used for the occupancy model
@@ -58,7 +58,7 @@ dir_sp <- here::here("data")
 The grid must be a spatial file (geopackage format is recommended) and contain the attribute `grid_id`. Ideally, it should be in the projection system [EPSG:4326](https://epsg.io/4326). 
 
 ```r
-grid_file <- here::here("data", "grid.gpkg")
+grid_file <- here::here(dir_sp, "grid.gpkg")
 ```
 
 To transform the raw [EEA Reference grid](https://ec.europa.eu/eurostat/web/gisco/geodata/grids) into a grid that match your occupancy data, you can follow the short script in analysis [01_transform_grid.R](https://github.com/Dragon-odonates/dragonapp-occupancy/blob/main/analysis/01_transform_grid.R)
@@ -81,13 +81,15 @@ shiny::runApp(app_path, display.mode = "normal")
 #### 6. (Optional) deploy the shiny app to shinyapps.io
 
 ```r
+depfiles <- rsconnect::listDeploymentFiles(app_path)
+depfiles <- depfiles[depfiles!="miniapp.R"]
 rsconnect::deployApp(
   appDir = app_path,
-  appFiles = rsconnect::listDeploymentFiles(app_path),
+  appFiles = depfiles,
   appName = "Dragon_occ",
   appTitle = "Dragon Species distribution"
 )
-# 3.2Mb
+# 3.5Mb
 ```
 
 

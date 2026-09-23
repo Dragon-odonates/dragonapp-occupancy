@@ -11,6 +11,7 @@ dev/
 analysis/dev_*
 
 app/data
+app/miniapp.R
 data/psi_data
 data/raw
 

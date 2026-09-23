@@ -41,8 +41,10 @@ Zmax <- 7
 Z <- 4
 
 # type of maps
-map_choices <- c("mean occupancy" = "average", 
-                 "occupancy trend" = "slope", 
-                 "dynamic occupancy" = "dynamic",
-                 "site deviation (mean)" = "beta_psi", 
-                 "site deviation (trend)" = "beta_psi_slope")
+map_choices <- c(
+  "mean occupancy" = "average",
+  "occupancy trend" = "slope",
+  "dynamic occupancy" = "dynamic",
+  "site deviation (mean)" = "beta_psi",
+  "site deviation (trend)" = "beta_psi_slope"
+)

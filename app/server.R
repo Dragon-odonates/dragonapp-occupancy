@@ -100,10 +100,13 @@ function(input, output, session) {
   observe({
     pts <- sub_pt()
     pal <- colpal()
+    if (input$map == "dynamic") {
+      req(input$year)
+    }
     ind <- ifelse(
       input$map == "dynamic",
       names(pts)[grepl(input$year, names(pts))],
-      names(pts)[grepl(input$map, names(pts))]
+      names(pts)[grepl(as.character(input$map), names(pts))]
     )
 
     leg <- ifelse(input$map == "dynamic", input$year, input$map)
@@ -113,10 +116,10 @@ function(input, output, session) {
       removeGlPolygons(layerId = 'mapid') |>
       addGlPolygons(
         data = pts,
-        fillColor = pal(pts[[ind]]),
+        color = pal(pts[[ind]]),
         fillOpacity = 0.7,
         popup = pts[[ind]],
-        layerId = 'mapid'
+        #layerId = 'mapid'
       ) |>
       clearControls() |>
       # fmt:skip
@@ -125,14 +128,14 @@ function(input, output, session) {
         values = pts[[ind]],
         pal = pal,
         opacity = 1,
-        title = leg,
+        title = as.character(leg),
         decreasing = TRUE
       )
   })
 
   # Trends per species ------------------------------------------------------
   output$countryts <- renderPlotly({
-    req(input$year)
+    # req(input$year)
     dts <- sub_ts()
     num_countries <- length(unique(dts$country)) - 1
     pal <- colorRampPalette(RColorBrewer::brewer.pal(8, "Set2"))(num_countries)
@@ -157,17 +160,8 @@ function(input, output, session) {
         marker = list(color = "black")
       ) |>
       layout(
-        xaxis = list(title = 'Year',
-                     tickvals = seq(2000, 2024, by = 4)),
-        yaxis = list(title = 'Mean occupancy probability'),
-        shapes = list(list(
-          type = "line",
-          x0 = input$year,
-          x1 = input$year,
-          y0 = 0,
-          y1 = max(dts$mean, na.rm = TRUE),
-          line = list(color = "black")
-        ))
+        xaxis = list(title = 'Year', tickvals = seq(2000, 2024, by = 4)),
+        yaxis = list(title = 'Mean occupancy probability')
       ) |>
       config(
         modeBarButtons = list(list("toImage")),
@@ -177,7 +171,6 @@ function(input, output, session) {
 
   # Psi_time  ------------------------------------------------------
   output$psits <- renderPlotly({
-    req(input$year)
     scoef <- sub_coef()
     scoef <- scoef[nchar(scoef$var) == 4, ]
     scoef$dmax <- scoef$qmax - scoef$median
@@ -194,7 +187,7 @@ function(input, output, session) {
       scoef$qmax,
       "]"
     )
-    
+
     plot_ly(
       data = scoef,
       x = ~var,
@@ -213,10 +206,11 @@ function(input, output, session) {
       )
     ) |>
       add_trace(
-        type = "scatter", mode = "lines",
+        type = "scatter",
+        mode = "lines",
         line = list(dash = "dash", color = 'rgb(0,100,80)'),
         showlegend = FALSE
-      ) |> 
+      ) |>
       layout(
         xaxis = list(title = 'Variables'),
         yaxis = list(title = '')
@@ -229,7 +223,6 @@ function(input, output, session) {
 
   # Phenology  ------------------------------------------------------
   output$phenots <- renderPlotly({
-    req(input$year)
     sph <- sub_ph()
     sph$date <- as.Date(paste("2000", sph$doy), format = "%Y %j")
 
@@ -295,7 +288,7 @@ function(input, output, session) {
 
   # Env. drivers  ------------------------------------------------------
   output$envplot <- renderPlotly({
-    req(input$year)
+    # req(input$year)
     scoef <- sub_coef()
     scoef <- scoef[nchar(scoef$var) > 4, ]
     scoef$dmax <- scoef$qmax - scoef$median
