@@ -1,6 +1,6 @@
 # dragonapp-occupancy
 
-Shiny app for exploring [Dragon](https://www.fondationbiodiversite.fr/en/the-frb-in-action/programs-and-projects/le-cesab/funbiodiv/) occupancy model. You can run the shinyApp locally, or use it [online](https://rfrelat-cesab.shinyapps.io/Dragon_occ/).
+Shiny app for exploring [Dragon](https://www.fondationbiodiversite.fr/en/the-frb-in-action/programs-and-projects/le-cesab/funbiodiv/) occupancy model. You can run the shinyApp locally, or use it [online](https://rapps-dragonoccupancy.share.connect.posit.cloud).
 
 <p align="left">
 • <a href="#overview">Overview</a><br> •
@@ -86,8 +86,8 @@ depfiles <- depfiles[depfiles!="miniapp.R"]
 rsconnect::deployApp(
   appDir = app_path,
   appFiles = depfiles,
-  appName = "Dragon_occ",
-  appTitle = "Dragon Species distribution"
+  appName = "dragon_occupancy",
+  appTitle = "Odonates species distribution"
 )
 # 3.5Mb
 ```
