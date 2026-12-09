@@ -1,7 +1,6 @@
 function(input, output, session) {
   ## Reactive data subset ----------
   sub_pt <- reactive({
-    
     req(input$spe)
     # if statement to avoid issue when changing dataset
     if (any(grepl(input$spe, names(pt)))) {
@@ -19,17 +18,19 @@ function(input, output, session) {
       # Print a message if no country is selected
       need(input$country != "", "Please select at least one country")
     )
-    
+
     req(input$spe)
     # if statement to avoid issue when changing dataset
     if (input$spe %in% df$species & all(input$country %in% df$country)) {
       sdf <- df[df$species == input$spe & df$country %in% input$country, ]
     } else {
-      sdf <- df[df$species == sort(df$species)[1] & df$country == df$country[1], ]
+      sdf <- df[
+        df$species == sort(df$species)[1] & df$country == df$country[1],
+      ]
     }
     return(sdf)
   })
-  
+
   legend_name <- reactive({
     names(leg_names[leg_names == input$map])
   })
@@ -55,7 +56,7 @@ function(input, output, session) {
     }
     return(scoef)
   })
-  
+
   sub_bio <- reactive({
     req(input$spe)
     # if statement to avoid issue when changing dataset
@@ -66,7 +67,7 @@ function(input, output, session) {
     }
     return(sbio)
   })
-  
+
   sub_p_coef <- reactive({
     req(input$spe)
     # if statement to avoid issue when changing dataset
@@ -89,45 +90,59 @@ function(input, output, session) {
     # Map reactive update
     leafletProxy("mapdistri") |>
       plot_polygons_map(
-        map_type = input$map, 
-        map_data = sub_pt(), 
+        map_type = input$map,
+        map_data = sub_pt(),
         leg_names = legend_name()
-        )
+      )
   })
 
   # Trends per species ------------------------------------------------------
-  output$countryts <- renderGirafe({
+  output$countryts <- plotly::renderPlotly({
     g <- plot_trend(sub_ts())
-    girafe(ggobj = g,
-           # Set aspect ratio
-           width_svg  = 7,
-           height_svg = 5,
-           options = list(opts_sizing(rescale = TRUE, width = 1))
-           )
-    
+    p <- plotly::ggplotly(
+      g,
+      tooltip = c("x", "y", "ymin", "ymax", "colour", "fill")
+    )
+
+    for (i in seq_along(p$x$data)) {
+      tr <- p$x$data[[i]]
+
+      # Remove (1) from the legend
+      lab <- if (!is.null(tr$name)) {
+        sub("^\\((.*?),.*\\)$", "\\1", tr$name)
+      } else {
+        ""
+      }
+      p$x$data[[i]]$name <- lab
+
+      # Hide ribbons from the legend
+      if (identical(tr$fill, "toself")) {
+        p$x$data[[i]]$showlegend <- FALSE
+      }
+    }
+
+    p
   })
-  
+
   # Detection ---------------------------------------------------------------
   ## Coefficients -----
   output$pcoef <- renderPlot({
     gglist <- plot_coef(sub_p_coef(), grid = grid, countries = countries)
     patchwork::wrap_plots(gglist)
   })
-  
+
   ## Phenology -----
   output$phenots <- renderPlot({
     plot_errorline(sub_ph(), x = "x", ggtitle = "Phenology") +
       scale_x_date(date_labels = "%d %b")
   })
 
-
   # Occupancy ---------------------------------------------------------------
-  
+
   ## Bioclim -----
   output$bioclim_plot <- renderPlot({
-    
     sbio <- sub_bio()
-    
+
     gglist <- list()
     for (v in unique(sbio$var)) {
       sub_bio_sub <- sbio[var == v, ]
@@ -136,13 +151,10 @@ function(input, output, session) {
     }
     patchwork::wrap_plots(gglist, nrow = 1)
   })
-  
+
   ## Other coefs -----
   output$psicoef_plot <- renderPlot({
     gglist <- plot_coef(sub_psi_coef(), grid = grid, countries = countries)
     patchwork::wrap_plots(gglist)
   })
-  
 }
-
-
