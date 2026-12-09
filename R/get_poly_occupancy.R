@@ -4,12 +4,15 @@
 #' @param sp_list List of species directories to read data from
 #' @param digits integer indicating the number of decimal places to be kept.
 #' @param verbose Print messages?
+#' @param years_mean Years vector on which to compute the mean occumancy: mean
+#' occupancy will be computed on the subset of these years 
 #'
 #' @returns A `terra::SpatVector` with occupancy summarized per species
 #'
 #' @export
 #'
-get_poly_occupancy <- function(grid, sp_list, digits = 5, verbose = TRUE) {
+get_poly_occupancy <- function(grid, sp_list, years_mean = NULL, 
+                               digits = 5, verbose = TRUE) {
   # Checking the inputs ------------
   stopifnot("`grid` must be a `SpatVector`." = {
     "SpatVector" %in% class(grid)
@@ -46,14 +49,22 @@ get_poly_occupancy <- function(grid, sp_list, digits = 5, verbose = TRUE) {
     stopifnot(msg = {
       all(c("median", "grid_id", "year") %in% names(df))
     })
+    
     # transform to wide
     wide <- tapply(df$median, list(df$grid_id, df$year), mean)
+    
+    if (is.null(years_mean)) {
+      years_mean <- colnames(wide)
+    } else {
+      stopifnot(all(as.character(years_mean) %in% colnames(wide)))
+    }
+    
     # replace NA by 0
     wide[is.na(wide)] <- 0
     # match with gdout
     wide <- wide[match(gdout$grid_id, row.names(wide)), ]
     # get characteristics
-    average <- apply(wide, 1, mean)
+    average <- apply(wide[, as.character(years_mean)], 1, mean)
     years <- as.numeric(colnames(wide))
     slope <- apply(wide, 1, function(w) get_slope(y = w, x = years, varx = stats::var(years)))
     slope <- slope*100 # Get slope in percent

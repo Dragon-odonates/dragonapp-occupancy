@@ -1,19 +1,18 @@
-
 # ggplot ------------------------------------------------------------------
 
 #' Plot trend
-#' 
+#'
 #' Plot occupancy trends
 #'
 #' @param dat_psi A data.frame with columns year, mean, qmin, qmax, country
 #'
 #' @returns A ggplot (created with ggiraph) with one trend line + CI pre country
-#' 
+#'
 #' @export
 plot_trend <- function(dat_psi) {
   country_u <- unique(dat_psi$country)
   years_u <- unique(dat_psi$year)
-  
+
   if (length(country_u) > 1) {
     # Several countries
     cols <- scales::hue_pal()(length(country_u))
@@ -23,16 +22,16 @@ plot_trend <- function(dat_psi) {
     cols <- "black"
     names(cols) <- country_u
   }
-  
-  
+
   lw <- stats::setNames(rep(0.6, length(country_u)), country_u)
-  lw["European trend"] <- 1 
-  
+  lw["European trend"] <- 1
+
   g <- ggplot(dat_psi, aes(x = year, group = country)) +
-    geom_ribbon_interactive(
-      aes(ymin = qmin, ymax = qmax, fill = country, tooltip = country),
-      alpha = 0.2, show.legend = FALSE
-      ) +
+    geom_ribbon(
+      aes(ymin = qmin, ymax = qmax, fill = country),
+      alpha = 0.2,
+      show.legend = FALSE
+    ) +
     geom_line(aes(y = mean, colour = country, linewidth = country)) +
     scale_color_manual(values = cols) +
     scale_fill_manual(values = cols) +
@@ -40,8 +39,7 @@ plot_trend <- function(dat_psi) {
     xlab("Year") +
     ylab("Mean occupancy") +
     scale_x_continuous(breaks = seq(min(years_u), max(years_u), by = 4)) +
-    theme(legend.title = element_blank(),
-          legend.position = "bottom")
+    theme(legend.title = element_blank(), legend.position = "bottom")
   return(g)
 }
 
@@ -62,34 +60,41 @@ plot_trend <- function(dat_psi) {
 #' @returns a list of ggplot
 #' @export
 plot_coef <- function(
-    coef_dt, 
-    grid,
-    variable = "var",
-    large_variable_col = "large_variable",
-    min = "qmin",
-    max = "qmax",
-    reorder_var = NULL,
-    countries = NULL,
-    var_spatial = c("beta_psi_gssite", "beta_psi_gsslope", "beta_p_site",
-                    "Spatial slope", "Spatial intercept", "Site intercept"),
-    plot_hline = FALSE) {
-  
+  coef_dt,
+  grid,
+  variable = "var",
+  large_variable_col = "large_variable",
+  min = "qmin",
+  max = "qmax",
+  reorder_var = NULL,
+  countries = NULL,
+  var_spatial = c(
+    "beta_psi_gssite",
+    "beta_psi_gsslope",
+    "beta_p_site",
+    "Spatial slope",
+    "Spatial intercept",
+    "Site intercept"
+  ),
+  plot_hline = FALSE
+) {
   # Initialize empty plot list
   gg <- list()
-  
+
   for (lv in sort(unique(coef_dt[[large_variable_col]]))) {
     # One plot for each large_variable
-    
+
     # Filter for that level
     df_sub <- coef_dt[coef_dt[[large_variable_col]] == lv, ]
-    
+
     if (lv %in% var_spatial) {
       g <- plot_spatial(
-        dt = df_sub, 
+        dt = df_sub,
         variable = variable,
         grid = grid,
         countries = countries,
-        ggtitle = lv)
+        ggtitle = lv
+      )
     } else {
       if (lv %in% reorder_var) {
         reorder <- TRUE
@@ -103,10 +108,10 @@ plot_coef <- function(
         max = max,
         ggtitle = lv,
         reorder = reorder,
-        plot_hline = plot_hline)
+        plot_hline = plot_hline
+      )
     }
-    
-    
+
     gg <- c(gg, list(g))
   }
   return(gg)
@@ -114,7 +119,7 @@ plot_coef <- function(
 
 
 #' Plot errorbar
-#' 
+#'
 #' Plot coefficients with error bars
 #'
 #' @param dt data.table with coefficients
@@ -128,62 +133,65 @@ plot_coef <- function(
 #' @returns a ggplot
 #' @export
 plot_errorbar <- function(
-    dt, 
-    variable = "var",
-    min = "qmin",
-    max = "qmax",
-    ggtitle = NULL,
-    reorder = FALSE,
-    plot_hline = FALSE) {
-  
+  dt,
+  variable = "var",
+  min = "qmin",
+  max = "qmax",
+  ggtitle = NULL,
+  reorder = FALSE,
+  plot_hline = FALSE
+) {
   if (reorder) {
     data.table::setorder(dt, median)
     data.table::set(
-      dt, 
-      j = variable, 
+      dt,
+      j = variable,
       value = factor(dt[[variable]], levels = dt[[variable]])
     )
   }
-  
-  g <- ggplot(dt,
-              aes(y = median, x = .data[[variable]])) +
+
+  g <- ggplot(dt, aes(y = median, x = .data[[variable]])) +
     geom_errorbar_interactive(
       data = dt,
       aes(
         ymin = .data[[min]],
         ymax = .data[[max]],
         tooltip = paste0(
-          .data[[variable]], "\n",
-          "value: ", round(median, 2),
-          " [", round(.data[[min]], 2), "; ",
-          round(.data[[max]], 2), "]"
+          .data[[variable]],
+          "\n",
+          "value: ",
+          round(median, 2),
+          " [",
+          round(.data[[min]], 2),
+          "; ",
+          round(.data[[max]], 2),
+          "]"
         )
       ),
-      alpha = .3) +
+      alpha = .3
+    ) +
     geom_point() +
     ggtitle(ggtitle) +
     theme(axis.title = element_blank())
-  
+
   if (nrow(dt) > 5) {
-    g <- g + 
+    g <- g +
       theme(axis.text.x = element_text(angle = 45, hjust = 1))
   }
-  
+
   if (plot_hline) {
-    g <- g + ggplot2::geom_hline(aes(yintercept = 0),
-                                 linetype = "dashed")
+    g <- g + ggplot2::geom_hline(aes(yintercept = 0), linetype = "dashed")
   }
-  
+
   if (nrow(dt) > 50) {
-    g <- g + 
-      theme(axis.text.x = element_blank(),
-            axis.ticks.x = element_blank())
+    g <- g +
+      theme(axis.text.x = element_blank(), axis.ticks.x = element_blank())
   }
   return(g)
 }
 
 #' Plot errorbar
-#' 
+#'
 #' Plot coefficients with error bars
 #'
 #' @param dt data.table with coefficients
@@ -196,41 +204,40 @@ plot_errorbar <- function(
 #' @returns a ggplot
 #' @export
 plot_errorline <- function(
-    dt, 
-    x,
-    min = "qmin",
-    max = "qmax",
-    ggtitle = NULL,
-    plot_hline = FALSE) {
-  
-  g <- ggplot(dt,
-              aes(y = median, x = .data[[x]])) +
+  dt,
+  x,
+  min = "qmin",
+  max = "qmax",
+  ggtitle = NULL,
+  plot_hline = FALSE
+) {
+  g <- ggplot(dt, aes(y = median, x = .data[[x]])) +
     geom_ribbon(
       data = dt,
       aes(
         ymin = .data[[min]],
         ymax = .data[[max]]
       ),
-      alpha = .3) +
+      alpha = .3
+    ) +
     geom_line() +
     ggtitle(ggtitle) +
     theme(axis.title = element_blank())
-  
+
   if (plot_hline) {
-    g <- g + ggplot2::geom_hline(aes(yintercept = 0),
-                                 linetype = "dashed")
+    g <- g + ggplot2::geom_hline(aes(yintercept = 0), linetype = "dashed")
   }
-  
+
   return(g)
 }
 
 #' Plot spatial
-#' 
+#'
 #' Plot spatial coefficients
 #'
 #' @param dt a data.table
 #' @param grid a grid (must have column grid_id)
-#' @param range values range 
+#' @param range values range
 #' @param legend_title legend title
 #' @param na_color color for NA grid values
 #' @param ggtitle the plot title
@@ -240,26 +247,29 @@ plot_errorline <- function(
 #' @returns a ggplot
 #' @export
 plot_spatial <- function(
-    dt, 
-    grid,
-    variable = "var",
-    countries = NULL,
-    ggtitle = NULL,
-    range = NULL,
-    legend_title = NULL,
-    na_color = "grey") {
-  
+  dt,
+  grid,
+  variable = "var",
+  countries = NULL,
+  ggtitle = NULL,
+  range = NULL,
+  legend_title = NULL,
+  na_color = "grey"
+) {
   # Put data on grid
-  grid_var <- grid |> 
+  grid_var <- grid |>
     dplyr::left_join(dt, by = c("grid_id" = variable))
-  
+
   # Get bbox
   bbox <- sf::st_bbox(grid_var)
-  
+
   g <- ggplot() +
-    geom_sf(data = grid_var, aes(fill = .data[["median"]]), color = "transparent") +
-    coord_sf(xlim = bbox[c("xmin", "xmax")],
-             ylim = bbox[c("ymin", "ymax")]) +
+    geom_sf(
+      data = grid_var,
+      aes(fill = .data[["median"]]),
+      color = "transparent"
+    ) +
+    coord_sf(xlim = bbox[c("xmin", "xmax")], ylim = bbox[c("ymin", "ymax")]) +
     theme_void() +
     theme(legend.ticks = element_blank()) +
     scale_fill_gradient2(
@@ -268,10 +278,12 @@ plot_spatial <- function(
       mid = "white",
       high = "darkblue",
       na.value = na_color,
-      midpoint = 0) +
+      midpoint = 0
+    ) +
     ggtitle(ggtitle)
-  
-  if (!is.null(countries)) { # Add countries lines
+
+  if (!is.null(countries)) {
+    # Add countries lines
     g <- g +
       geom_sf(data = countries, color = "darkgrey")
   }
@@ -292,7 +304,10 @@ plot_spatial <- function(
 #' @export
 plot_base_map <- function(map_data, Zmin, Zmax, bounds) {
   bounds <- unname(bounds)
-  m <- leaflet(map_data, options = leafletOptions(minZoom = Zmin, maxZoom = Zmax)) |>
+  m <- leaflet(
+    map_data,
+    options = leafletOptions(minZoom = Zmin, maxZoom = Zmax)
+  ) |>
     addTiles() |>
     fitBounds(bounds[1], bounds[2], bounds[3], bounds[4])
   return(m)
@@ -305,23 +320,24 @@ plot_base_map <- function(map_data, Zmin, Zmax, bounds) {
 #' @param map_type Map type (slope or average)
 #' @param map_data Data to use for plotting polygons
 #' @param layer_id layer id for the plotted polygons
-#' @param leg_names A named vector for the legend names 
+#' @param leg_names A named vector for the legend names
 #' (names are the titles to display, values correspond to `map_type`)
 #'
 #' @returns A leaflet map
 #' @export
-plot_polygons_map <- function(leaflet_map, 
-                              map_type, 
-                              map_data, 
-                              leg_names,
-                              layer_id = "mapid") {
-  
+plot_polygons_map <- function(
+  leaflet_map,
+  map_type,
+  map_data,
+  leg_names,
+  layer_id = "mapid"
+) {
   # Get the columns to plot depending on type
   ind <- names(map_data)[grepl(map_type, names(map_data))]
-  
+
   # Get legend title
   leg <- names(leg_names[leg_names == map_type])
-  
+
   if (map_type == "slope") {
     max_abs <- max(abs(data.frame(map_data)[, ind]), na.rm = TRUE)
 
@@ -337,7 +353,7 @@ plot_polygons_map <- function(leaflet_map,
       na.color = "transparent"
     )
   }
-  
+
   m <- leaflet_map |>
     leafgl::removeGlPolygons(layerId = layer_id) |>
     leafgl::addGlPolygons(
@@ -358,6 +374,6 @@ plot_polygons_map <- function(leaflet_map,
       decreasing = TRUE,
       percent = (map_type == "slope")
     )
-  
+
   return(m)
 }

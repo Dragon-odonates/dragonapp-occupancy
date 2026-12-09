@@ -4,12 +4,21 @@
 \alias{get_poly_occupancy}
 \title{Attach the occupancy outputs to the grid}
 \usage{
-get_poly_occupancy(grid, sp_list, digits = 5, verbose = TRUE)
+get_poly_occupancy(
+  grid,
+  sp_list,
+  years_mean = NULL,
+  digits = 5,
+  verbose = TRUE
+)
 }
 \arguments{
 \item{grid}{a \code{terra::SpatVector} object with the grid}
 
 \item{sp_list}{List of species directories to read data from}
+
+\item{years_mean}{Years vector on which to compute the mean occumancy: mean
+occupancy will be computed on the subset of these years}
 
 \item{digits}{integer indicating the number of decimal places to be kept.}
 
