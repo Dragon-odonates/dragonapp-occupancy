@@ -69,8 +69,8 @@ country_choices <- c("European trend", country_choices)
 
 
 # Map
-map_choices <- c("mean occupancy" = "average", 
-                 "occupancy trend" = "slope")
+map_choices <- c("mean occupancy probability (2020-2024)" = "average")
+                 # "occupancy trend" = "slope")
 
-leg_names <- c("Mean occupancy" = "average", 
-               "Mean yearly trend" = "slope")
+leg_names <- c("Mean occupancy" = "average")
+               # "Mean yearly trend" = "slope")
