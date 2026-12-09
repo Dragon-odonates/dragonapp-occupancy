@@ -1,5 +1,9 @@
 # Use this to install package before deployment
-devtools::install_github("Dragon-odonates/dragonapp-occupancy", force = TRUE, upgrade = "never")
+devtools::install_github(
+  "Dragon-odonates/dragonapp-occupancy",
+  force = TRUE,
+  upgrade = "never"
+)
 
 app_path <- here::here("app")
 
